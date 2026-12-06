@@ -1,0 +1,52 @@
+# 抓取检测闭环配置
+#
+# 注意：下面 camera / extrinsics 是占位示例值，用于跑通链路。
+# 真机部署时必须用棋盘格标定结果替换，并在报告里注明"内参来自实测标定"。
+# Jacquard 是 Blender 渲染数据，没有官方内参与真实尺度，深度单位需实测确认。
+
+camera:
+  calibrated: false         # 内参是否来自实测标定；false 时米制尺寸不可信
+  # fx, fy, cx, cy（像素）。Jacquard 图 1024x1024，这里按 90° FOV 估的示例值
+  fx: 512.0
+  fy: 512.0
+  cx: 512.0
+  cy: 512.0
+  depth_scale: 1.0          # 深度值乘此系数得到米；真机常见 1000.0（毫米->米）
+  depth_unit: m             # 实测：Jacquard perfect_depth 值域 1.41~1.57，判定为米
+
+extrinsics:
+  # 相机 -> 机器人基座 的 4x4 齐次变换（行优先）。
+  # 单位矩阵 = 相机坐标系即基座坐标系，仅用于链路验证。
+  base_from_camera: [
+    [1.0, 0.0, 0.0, 0.0],
+    [0.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 0.0],
+    [0.0, 0.0, 0.0, 1.0],
+  ]
+
+grasp:
+  topk: 5
+  score_threshold: 0.6      # 按模型实测分布定：背景 quality 均值 0.32~0.41，
+                            # 用 0.3 会把背景当候选，必须抬到背景之上      # 质量分低于此值的候选丢弃
+  nms_distance_px: 40       # 中心距离小于此值的候选视为重复
+  angle_tolerance_deg: 30   # NMS 时允许的角度差
+  min_grasp_width_px: 20
+  max_grasp_width_px: 300
+
+robot:
+  # 模拟执行器参数：仅用于无真机时的链路验证，不是实测指标
+  approach_height_m: 0.10
+  travel_speed_m_s: 0.15
+  gripper_close_time_s: 0.35
+  lift_height_m: 0.08
+  success_rate: 0.85        # 模拟抓取成功率，(0,1)
+  seed: 7
+
+server:
+  host: 0.0.0.0
+  port: 8000
+
+inference:
+  backend: onnx             # gt（用标注当检测结果，验证链路） / onnx（GG-CNN 真推理）
+  onnx_path: outputs/model/ggcnn.onnx
+  input_size: 300

@@ -1,0 +1,25 @@
+# 数据与推理产物（Jacquard / GraspNet 原始数据、中间结果均不入库）
+data/
+outputs/
+
+# 模型权重与导出
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 日志与临时文件
+*.log
+*.tmp
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
